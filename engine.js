@@ -10,20 +10,20 @@
 
   const THEMES = {
     emerald: {
-      bgCenter: [0.032, 0.088, 0.175],
-      bgEdge: [0.009, 0.024, 0.064],
-      foliageDeep: [0.03, 0.25, 0.17],
-      foliageMid: [0.10, 0.58, 0.39],
-      foliageTip: [0.76, 1.0, 0.93],
+      bgCenter: [0.026, 0.075, 0.155],
+      bgEdge: [0.007, 0.020, 0.056],
+      foliageDeep: [0.008, 0.20, 0.025],
+      foliageMid: [0.025, 0.54, 0.070],
+      foliageTip: [0.16, 0.88, 0.26],
       starCore: [1.0, 0.99, 0.88],
-      starGlow: [1.0, 0.82, 0.30],
-      garlandCore: [1.0, 0.98, 0.86],
-      garlandGlow: [1.0, 0.78, 0.28],
+      starGlow: [1.0, 0.80, 0.24],
+      garlandCore: [1.0, 0.96, 0.78],
+      garlandGlow: [1.0, 0.72, 0.18],
       ribbonHex: "#e84b68",
       ribbonDarkHex: "#b82d49",
       ribbonLightHex: "#ff9bb0",
       boxGlowHex: "rgba(255, 210, 115, 0.48)",
-      burstColors: ["#ffe580", "#7cf5cb", "#ff8fc8", "#7ce2ff", "#ffffff"]
+      burstColors: ["#ffe580", "#52e873", "#ff5c7a", "#7ce2ff", "#ffffff"]
     },
     pink: {
       bgCenter: [0.075, 0.032, 0.125],
@@ -163,12 +163,12 @@
 
           float outerMask = param;
           vec3 baseCol = mix(uFoliageDeep, uFoliageMid, sstep(0.10, 0.72, outerMask));
-          baseCol = mix(baseCol, uFoliageTip, sstep(0.75, 1.0, outerMask) * (0.78 + 0.18 * uMagicSnow));
-          col = mix(baseCol, vec3(1.0, 0.99, 0.94), clamp(glint * 0.92 + waveBoost * 0.85, 0.0, 1.0));
+          baseCol = mix(baseCol, uFoliageTip, sstep(0.78, 1.0, outerMask) * 0.72);
+          col = mix(baseCol, vec3(0.88, 1.0, 0.86), clamp(glint * 0.75 + waveBoost * 0.75, 0.0, 1.0));
 
-          sparkle = clamp(glint + waveBoost * 0.9 + uMagicSnow * 0.15, 0.0, 1.0);
-          alpha = introEase * (0.28 + 0.34 * twinkle) * (0.58 + 0.42 * outerMask) + introEase * (glint * 0.78 + waveBoost * 0.85);
-          size = baseSize * (0.85 + 0.30 * twinkle + glint * 0.85 + waveBoost * 0.9);
+          sparkle = clamp(glint * 0.85 + waveBoost * 0.85, 0.0, 1.0);
+          alpha = introEase * (0.10 + 0.13 * twinkle) * (0.52 + 0.48 * outerMask) + introEase * (glint * 0.48 + waveBoost * 0.55);
+          size = baseSize * (0.76 + 0.24 * twinkle + glint * 0.65 + waveBoost * 0.7);
         }
 
       } else if (group < 1.5) {
@@ -178,19 +178,18 @@
           pos.xz = rot2(treeSpin + swirl) * (pos.xz * (0.10 + 0.90 * introEase));
           pos.y = mix(-1.25, pos.y, introEase);
 
-          // Level 0 shows ~35% soft warm bulbs; Level 2 unlocks 100% vibrant multicolored baubles!
-          float isBonusOrnament = aExtra.w; // 0 = base lights, 1 = extra festive level-2 lights
+          float isBonusOrnament = aExtra.w;
           float lightVis = mix(1.0, uLightsBoost, isBonusOrnament);
-          float brightness = mix(0.55, 1.15, uLightsBoost);
+          float brightness = mix(0.50, 0.92, uLightsBoost);
 
           float twinkle = 0.62 + 0.38 * sin(uTime * (2.8 + fract(seed * 5.3) * 3.8) + seed * 50.0);
           float waveBoost = exp(-abs(aExtra.y - uPulseWave) * 12.0) * uPulsePower;
           float coreFlag = aExtra.z;
 
-          col = mix(aColor, vec3(1.0, 1.0, 0.98), clamp(coreFlag * 0.55 + waveBoost * 0.6, 0.0, 1.0));
-          sparkle = clamp((coreFlag * 0.65 * twinkle + waveBoost) * (0.65 + 0.35 * uLightsBoost), 0.0, 1.0);
-          alpha = introEase * lightVis * brightness * (0.42 + 0.42 * twinkle + waveBoost * 0.65);
-          size = baseSize * (0.85 + 0.25 * uLightsBoost + 0.30 * twinkle + waveBoost * 0.65);
+          col = mix(aColor, vec3(1.0, 1.0, 0.96), clamp(coreFlag * 0.35 + waveBoost * 0.5, 0.0, 1.0));
+          sparkle = clamp((coreFlag * 0.55 * twinkle + waveBoost) * (0.65 + 0.35 * uLightsBoost), 0.0, 1.0);
+          alpha = introEase * lightVis * brightness * (0.26 + 0.28 * twinkle + waveBoost * 0.45);
+          size = baseSize * (0.78 + 0.18 * uLightsBoost + 0.24 * twinkle + waveBoost * 0.5);
         }
 
       } else if (group < 2.5) {
@@ -219,10 +218,10 @@
 
           float twinkle = 0.62 + 0.38 * sin(uTime * (2.2 + fract(seed * 6.7) * 3.0) + seed * 45.0);
           float glint = pow(max(0.0001, sin(uTime * 2.2 + seed * 81.0)), 14.0);
-          col = mix(aColor, vec3(1.0, 0.98, 0.94), clamp(param * 0.52 + glint * 0.85 + uStarAura * 0.22, 0.0, 1.0));
-          sparkle = clamp(glint * 0.75 + uStarAura * 0.3, 0.0, 1.0);
-          alpha = giftIntro * (0.34 + 0.42 * twinkle + glint * 0.55 + uStarAura * 0.24);
-          size = baseSize * (0.88 + 0.18 * uStarAura + 0.28 * twinkle + glint * 0.6);
+          col = mix(aColor, vec3(1.0, 0.98, 0.94), clamp(param * 0.38 + glint * 0.72, 0.0, 1.0));
+          sparkle = clamp(glint * 0.65 + uStarAura * 0.18, 0.0, 1.0);
+          alpha = giftIntro * (0.17 + 0.22 * twinkle + glint * 0.38);
+          size = baseSize * (0.78 + 0.22 * twinkle + glint * 0.45);
         }
 
       } else if (group < 4.5) {
@@ -297,10 +296,10 @@
           float flowShimmer = 0.74 + 0.26 * sin(uTime * 5.2 - param * 28.0 + seed * 12.0);
           float coreMask = aExtra.x;
 
-          col = mix(uGarlandGlow, uGarlandCore, clamp(coreMask * 0.78 + headFlash * 0.9, 0.0, 1.0));
-          alpha = (0.30 + 0.38 * coreMask) * flowShimmer + headFlash * 0.90;
-          size = baseSize * (0.88 + 0.28 * coreMask + headFlash * 1.35);
-          sparkle = headFlash * 0.85 + coreMask * 0.25;
+          col = mix(uGarlandGlow, uGarlandCore, clamp(coreMask * 0.62 + headFlash * 0.85, 0.0, 1.0));
+          alpha = (0.18 + 0.24 * coreMask) * flowShimmer + headFlash * 0.65;
+          size = baseSize * (0.76 + 0.22 * coreMask + headFlash * 1.1);
+          sparkle = headFlash * 0.75 + coreMask * 0.18;
         }
       }
 
@@ -311,15 +310,16 @@
       viewPos.xz = rot2(camYaw) * viewPos.xz;
       viewPos.yz = rot2(camPitch) * viewPos.yz;
 
-      viewPos.z -= 3.95;
-      viewPos.y -= 0.14;
+      viewPos.z -= 4.15;
+      float mobileDrop = uAspect < 1.0 ? 0.30 : 0.24;
+      viewPos.y -= mobileDrop;
 
-      float fovScale = 2.18 * min(1.0, uAspect * 1.06);
+      float fovScale = 2.08 * min(1.0, uAspect * 1.15);
       float depth = max(0.35, -viewPos.z);
       vec2 clipXY = vec2(viewPos.x / uAspect, viewPos.y) * (fovScale / depth);
 
       gl_Position = vec4(clipXY, clamp((depth - 0.5) / 14.0, -0.99, 0.99), 1.0);
-      gl_PointSize = clamp(size * (uViewportH * 0.00108) * (3.95 / depth) * uPixelRatio, 1.0, 32.0);
+      gl_PointSize = clamp(size * (uViewportH * 0.00095) * (4.15 / depth) * uPixelRatio, 1.0, 26.0);
 
       vColor = col;
       vAlpha = alpha;
@@ -637,10 +637,10 @@
 
     // --- GROUP 3: Row of 4 Sparkling 3D Particle Gift Boxes under Tree ---
     const giftDefs = [
-      { cx: -0.62, cy: -1.17, cz: 0.30, w: 0.28, h: 0.23, d: 0.24, rot: 0.22, body: [1.0, 0.78, 0.28], ribbon: [1.0, 0.95, 0.80] },
-      { cx: -0.24, cy: -1.16, cz: 0.40, w: 0.27, h: 0.26, d: 0.24, rot: -0.14, body: [0.46, 0.78, 1.0], ribbon: [1.0, 0.98, 1.0] },
-      { cx: 0.16, cy: -1.14, cz: 0.42, w: 0.25, h: 0.29, d: 0.23, rot: 0.12, body: [0.24, 0.86, 0.58], ribbon: [1.0, 0.42, 0.54] },
-      { cx: 0.56, cy: -1.16, cz: 0.32, w: 0.30, h: 0.25, d: 0.25, rot: -0.24, body: [0.98, 0.34, 0.44], ribbon: [1.0, 0.86, 0.42] }
+      { cx: -0.62, cy: -1.03, cz: 0.34, w: 0.28, h: 0.23, d: 0.24, rot: 0.22, body: [1.0, 0.78, 0.28], ribbon: [1.0, 0.95, 0.80] },
+      { cx: -0.24, cy: -1.02, cz: 0.44, w: 0.27, h: 0.26, d: 0.24, rot: -0.14, body: [0.46, 0.78, 1.0], ribbon: [1.0, 0.98, 1.0] },
+      { cx: 0.16, cy: -1.00, cz: 0.46, w: 0.25, h: 0.29, d: 0.23, rot: 0.12, body: [0.20, 0.88, 0.42], ribbon: [1.0, 0.42, 0.54] },
+      { cx: 0.56, cy: -1.02, cz: 0.36, w: 0.30, h: 0.25, d: 0.25, rot: -0.24, body: [0.98, 0.34, 0.44], ribbon: [1.0, 0.86, 0.42] }
     ];
 
     const perGift = Math.floor(GIFT_COUNT / giftDefs.length);
@@ -1171,10 +1171,10 @@
       this.targetParallax = { x: 0, y: 0 };
       this.parallax = { x: 0, y: 0 };
 
-      // 2D foreground snow, bursts, and user-placed hanging ornaments!
+      // 2D foreground snow, bursts, and tasteful fixed 3D ornaments on the tree!
       this.fgSnow = [];
       this.burstParticles = [];
-      this.hungOrnaments = [];
+      this.fixedOrnaments = this.buildFixedOrnaments();
 
       this.webglReady = false;
       this.initWebGL();
@@ -1191,98 +1191,62 @@
       }
     }
 
+    buildFixedOrnaments() {
+      const styles = [
+        { kind: "bauble", color: "#ff4563", darkColor: "#9c142c", glow: "rgba(255, 75, 105, 0.55)" },
+        { kind: "bauble", color: "#ffd859", darkColor: "#a87414", glow: "rgba(255, 218, 92, 0.58)" },
+        { kind: "star", color: "#ffe98c", darkColor: "#c49421", glow: "rgba(255, 232, 130, 0.65)" },
+        { kind: "bauble", color: "#fff2f6", darkColor: "#b8b0be", glow: "rgba(255, 240, 248, 0.52)" },
+        { kind: "heart", color: "#ff7eb8", darkColor: "#b52f6e", glow: "rgba(255, 126, 184, 0.60)" },
+        { kind: "bauble", color: "#ff4563", darkColor: "#9c142c", glow: "rgba(255, 75, 105, 0.55)" }
+      ];
+      // 18 tastefully distributed ornaments around the pine boughs (only front-facing ones render crisp!)
+      const items = [];
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const h = 0.12 + (i / count) * 0.74;
+        const theta = i * 2.39996 + 0.35;
+        const r = (1.16 * Math.pow(1.0 - h, 0.88) + 0.04) * 0.96;
+        const y = -1.14 + h * 1.98;
+        const st = styles[i % styles.length];
+        items.push({
+          bx: Math.cos(theta) * r,
+          by: y,
+          bz: Math.sin(theta) * r,
+          kind: st.kind,
+          color: st.color,
+          darkColor: st.darkColor,
+          glow: st.glow,
+          scale: 0.78 + (1 - h) * 0.28,
+          phase: i * 1.15
+        });
+      }
+      return items;
+    }
+
     openGift() {
       this.opened = true;
       this.openElapsed = 0;
-      this.decorLevel = 0;
       this.garlandAnim = 0;
       this.lightsAnim = 0;
       this.butterflyAnim = 0;
       this.starAuraAnim = 0;
       this.magicSnowAnim = 0;
-      this.hungOrnaments = [];
       this.triggerTapBurst(this.width * 0.5, this.height * 0.49);
     }
 
     resetToGift() {
       this.opened = false;
       this.openElapsed = 0;
-      this.decorLevel = 0;
       this.garlandAnim = 0;
       this.lightsAnim = 0;
       this.butterflyAnim = 0;
       this.starAuraAnim = 0;
       this.magicSnowAnim = 0;
-      this.hungOrnaments = [];
     }
 
     isOpened() {
       return this.opened;
-    }
-
-    getDecorLevel() {
-      return this.decorLevel;
-    }
-
-    // Check if a screen point falls inside the Christmas tree triangle so ornaments hang naturally on the tree!
-    clampPointToTree(clientX, clientY) {
-      const cx = this.width * 0.5;
-      const topY = this.height * 0.30;
-      const bottomY = this.height * 0.80;
-      const maxHalfW = Math.min(this.width * 0.23, this.height * 0.28);
-
-      let y = clientY;
-      let x = clientX;
-      const inVertical = y >= topY && y <= bottomY;
-      const t = clamp((y - topY) / Math.max(1, bottomY - topY), 0, 1);
-      const allowedHalfW = Math.max(18, t * maxHalfW);
-
-      if (!inVertical || Math.abs(x - cx) > allowedHalfW) {
-        // Pick a lovely balanced spot directly on the tree branches
-        const randT = 0.16 + Math.random() * 0.76;
-        y = topY + randT * (bottomY - topY);
-        x = cx + (Math.random() * 2 - 1) * randT * maxHalfW * 0.82;
-      }
-      return { x, y };
-    }
-
-    addDecorationAt(clientX, clientY) {
-      if (!this.opened) return 0;
-
-      if (this.decorLevel < 5) {
-        this.decorLevel++;
-      }
-
-      // Hang 1-2 pretty sparkling ornaments right onto the tree!
-      const ornamentStyles = [
-        { kind: "bauble", color: "#ff4f6e", darkColor: "#9e1934", glow: "rgba(255, 85, 118, 0.55)" },
-        { kind: "bauble", color: "#ffd859", darkColor: "#a87414", glow: "rgba(255, 218, 92, 0.58)" },
-        { kind: "bauble", color: "#60e6ff", darkColor: "#197fa3", glow: "rgba(96, 230, 255, 0.55)" },
-        { kind: "star", color: "#ffe785", darkColor: "#c49421", glow: "rgba(255, 232, 130, 0.65)" },
-        { kind: "heart", color: "#ff7eb8", darkColor: "#b52f6e", glow: "rgba(255, 126, 184, 0.62)" },
-        { kind: "snowflake", color: "#ffffff", darkColor: "#9ee6ff", glow: "rgba(170, 235, 255, 0.60)" }
-      ];
-
-      const spot = this.clampPointToTree(clientX, clientY);
-      const style = ornamentStyles[(this.hungOrnaments.length + Math.floor(Math.random() * 2)) % ornamentStyles.length];
-      this.hungOrnaments.push({
-        x: spot.x,
-        y: spot.y,
-        kind: style.kind,
-        color: style.color,
-        darkColor: style.darkColor,
-        glow: style.glow,
-        scale: 0.82 + Math.random() * 0.42,
-        phase: Math.random() * Math.PI * 2,
-        age: 0
-      });
-
-      if (this.hungOrnaments.length > 42) {
-        this.hungOrnaments.shift();
-      }
-
-      this.triggerTapBurst(spot.x, spot.y);
-      return this.decorLevel;
     }
 
     triggerTapBurst(screenX, screenY) {
@@ -1485,12 +1449,13 @@
       const ry = cp * y + sp * rz1;
       const rz = -sp * y + cp * rz1;
 
-      const vx = rx;
-      const vy = ry - 0.14;
-      const vz = rz - 3.95;
-
       const aspect = this.width / Math.max(1, this.height);
-      const fovScale = 2.18 * Math.min(1.0, aspect * 1.06);
+      const mobileDrop = aspect < 1.0 ? 0.30 : 0.24;
+      const vx = rx;
+      const vy = ry - mobileDrop;
+      const vz = rz - 4.15;
+
+      const fovScale = 2.08 * Math.min(1.0, aspect * 1.15);
       const depth = Math.max(0.35, -vz);
 
       const clipX = (vx / aspect) * (fovScale / depth);
@@ -1498,7 +1463,8 @@
 
       return {
         x: (clipX * 0.5 + 0.5) * this.width,
-        y: (0.5 - clipY * 0.5) * this.height
+        y: (0.5 - clipY * 0.5) * this.height,
+        z: rz
       };
     }
 
@@ -1621,7 +1587,7 @@
       gl.bindTexture(gl.TEXTURE_2D, this.bloomFBO2.tex);
       gl.uniform1i(this.cLoc.uBloom, 1);
 
-      gl.uniform1f(this.cLoc.uBloomStrength, 1.08 + 0.16 * this.starAuraAnim);
+      gl.uniform1f(this.cLoc.uBloomStrength, 0.68 + 0.08 * this.starAuraAnim);
       gl.uniform3fv(this.cLoc.uBgCenter, th.bgCenter);
       gl.uniform3fv(this.cLoc.uBgEdge, th.bgEdge);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -1704,12 +1670,40 @@
         ctx.restore();
       }
 
-      // 3) User-Placed Hanging Twinkling Ornaments on the Tree
-      if (this.opened) {
-        for (let i = 0; i < this.hungOrnaments.length; i++) {
-          const item = this.hungOrnaments[i];
-          item.age += dt;
-          drawHangingOrnament(ctx, item, this.globalTime);
+      // 3) Tasteful Fixed 3D Ornaments Rotating Smoothly on the Green Pine Branches
+      if (this.opened && this.lightsAnim > 0.05) {
+        const spin = this.globalTime * 0.16;
+        const cs = Math.cos(spin);
+        const sn = Math.sin(spin);
+        const ornamentAge = clamp((this.openElapsed - 1.55) / 0.85, 0, 1);
+
+        for (let i = 0; i < this.fixedOrnaments.length; i++) {
+          const o = this.fixedOrnaments[i];
+          const wx = cs * o.bx + sn * o.bz;
+          const wz = -sn * o.bx + cs * o.bz;
+          // Show front-hemisphere ornaments cleanly so they never float through the back
+          if (wz < -0.05) continue;
+
+          const pt = this.project3DToScreen(wx, o.by, wz);
+          const frontFade = smoothstep(-0.05, 0.25, wz);
+          ctx.save();
+          ctx.globalAlpha = frontFade * ornamentAge;
+          drawHangingOrnament(
+            ctx,
+            {
+              x: pt.x,
+              y: pt.y,
+              kind: o.kind,
+              color: o.color,
+              darkColor: o.darkColor,
+              glow: o.glow,
+              scale: o.scale * unitScale,
+              phase: o.phase,
+              age: ornamentAge * 0.6
+            },
+            this.globalTime
+          );
+          ctx.restore();
         }
       }
 
@@ -1779,12 +1773,15 @@
           this.pulseAge += dt;
         }
 
-        // Smoothly animate each unlocked decoration layer!
-        if (this.decorLevel >= 1) this.garlandAnim = Math.min(1, this.garlandAnim + dt * 0.55);
-        if (this.decorLevel >= 2) this.lightsAnim = Math.min(1, this.lightsAnim + dt * 1.15);
-        if (this.decorLevel >= 3) this.butterflyAnim = Math.min(1, this.butterflyAnim + dt * 0.85);
-        if (this.decorLevel >= 4) this.starAuraAnim = Math.min(1, this.starAuraAnim + dt * 1.1);
-        if (this.decorLevel >= 5) this.magicSnowAnim = Math.min(1, this.magicSnowAnim + dt * 0.8);
+        // Automatically reveal all fixed decorations in a smooth, cinematic sequence right after opening the gift!
+        if (this.opened) {
+          const t = this.openElapsed;
+          this.lightsAnim = clamp((t - 1.15) / 1.4, 0, 1);
+          this.garlandAnim = clamp((t - 1.75) / 2.2, 0, 1);
+          this.butterflyAnim = clamp((t - 2.15) / 1.5, 0, 1);
+          this.starAuraAnim = clamp((t - 1.85) / 1.2, 0, 1);
+          this.magicSnowAnim = clamp((t - 1.35) / 1.8, 0, 1);
+        }
 
         this.parallax.x += (this.targetParallax.x - this.parallax.x) * Math.min(1, dt * 4.2);
         this.parallax.y += (this.targetParallax.y - this.parallax.y) * Math.min(1, dt * 4.2);

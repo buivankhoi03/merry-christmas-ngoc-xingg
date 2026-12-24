@@ -1,22 +1,14 @@
 /**
- * Noel App Controller (Opening Gift -> Music -> Interactive Tree Decorating):
- * - Bắt đầu bằng hộp quà 3D nổi giữa đêm tuyết: chạm vào hộp quà -> lập tức bật nhạc & mở cây thông!
- * - Sau khi cây thông hiện ra, mỗi lần chạm vào cây thông sẽ nâng cấp trang trí qua 5 tầng hiệu ứng
- *   + treo thêm quả châu / ngôi sao / trái tim / bông tuyết phát sáng ngay tại vị trí chạm!
+ * Noel App Controller:
+ * - Mở đầu bằng hộp quà 3D nổi giữa đêm tuyết: chạm vào hộp quà -> lập tức phát nhạc
+ *   và bung nở trọn vẹn cây thông xanh lá cây 3D đã trang trí sẵn (đèn vàng xoắn ốc,
+ *   quả châu đa sắc, 4 chú bướm ánh sáng, hộp quà dưới gốc, sao vàng tỏa sáng & tuyết rơi)
+ *   cùng dòng chúc lớn rõ nét trên cả điện thoại lẫn máy tính.
  */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "noel_gift_settings_v2";
-
-  const DECOR_MESSAGES = [
-    "",
-    "✨ Đã quấn dây đèn vàng lung linh quanh cây!",
-    "🎀 Đã thắp bừng bộ quả châu & đèn đa sắc!",
-    "🦋 4 chú bướm ánh sáng đã bay quanh cây thông!",
-    "⭐ Đã thắp hào quang ngôi sao đỉnh & hộp quà!",
-    "❄️ Tuyết phép màu rực rỡ! Chạm lên cây để treo thêm phụ kiện nhé ♥"
-  ];
 
   function loadInitialSettings() {
     const base = Object.assign(
@@ -27,7 +19,7 @@
         subMessage: "",
         musicUrl: "",
         musicTitle: "Christmas Music Box",
-        defaultVolume: 0.7,
+        defaultVolume: 0.75,
         theme: "emerald"
       },
       window.NOEL_CONFIG || {}
@@ -81,11 +73,6 @@
   const giftPrompt = document.getElementById("gift-prompt");
   const openGiftBtn = document.getElementById("open-gift-btn");
 
-  const treePrompt = document.getElementById("tree-prompt");
-  const touchTreeBtn = document.getElementById("touch-tree-btn");
-  const touchTreeLabel = document.getElementById("touch-tree-label");
-  const decorDots = Array.from(document.querySelectorAll(".decor-dot"));
-
   const greetingTextEl = document.getElementById("greeting-text");
   const greetingToEl = document.getElementById("greeting-to");
   const greetingSubEl = document.getElementById("greeting-sub");
@@ -122,9 +109,7 @@
   const settings = loadInitialSettings();
   let selectedThemeInModal = settings.theme;
   let greetingRaf = null;
-  let treePromptTimer = null;
   let toastTimer = null;
-  let lastShownDecorLevel = 0;
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -132,7 +117,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.add("hidden");
-    }, 3200);
+    }, 3000);
   }
 
   function applyTheme(themeName) {
@@ -142,24 +127,10 @@
     engine.setTheme(valid);
   }
 
-  function updateDecorUI(level) {
-    decorDots.forEach((dot, i) => {
-      dot.classList.toggle("active", i < level);
-    });
-    if (level === 0) {
-      touchTreeLabel.textContent = "Chạm vào cây thông để trang trí thêm nhé 🎄";
-    } else if (level < 5) {
-      touchTreeLabel.textContent = "Chạm vào cây thông để trang trí tiếp nhé 🎄 (" + level + "/5)";
-    } else {
-      touchTreeLabel.textContent = "Chạm lên cây để treo thêm phụ kiện lấp lánh ✨";
-    }
-  }
-
   // ===== Initialize Scene Engine & Audio Player =====
   const engine = new window.NoelSceneEngine(glCanvas, overlayCanvas, settings.theme);
   document.body.setAttribute("data-theme", settings.theme);
 
-  // Chế độ quà tặng cố định: ẩn nút Chèn nhạc & Chỉnh sửa để giao diện tinh tế khi gửi tặng
   if (settings.giftMode) {
     if (customizeBtn) customizeBtn.classList.add("hidden");
     const uploadPill = document.querySelector(".pill-action-btn");
@@ -199,8 +170,8 @@
   function playGreetingReveal() {
     resetGreeting();
     const greetingStr = settings.greeting || "Merry Christmas";
-    const startTime = performance.now() + 1450;
-    const writeDuration = 1450;
+    const startTime = performance.now() + 1350;
+    const writeDuration = 1400;
 
     function step(now) {
       const elapsed = now - startTime;
@@ -213,7 +184,7 @@
         }
       }
 
-      if (elapsed >= writeDuration + 200) {
+      if (elapsed >= writeDuration + 180) {
         greetingToEl.textContent = "To: " + (settings.recipientName || "Ngọc Xingg");
         greetingToEl.classList.add("visible");
 
@@ -230,40 +201,14 @@
     greetingRaf = requestAnimationFrame(step);
   }
 
-  // ===== 1. Open Gift Box -> Start Music & Bloom Tree =====
+  // ===== Open Gift Box -> Start Music & Reveal Fully Decorated Green Tree =====
   function openGiftExperience(shouldStartMusic) {
-    clearTimeout(treePromptTimer);
-    lastShownDecorLevel = 0;
-    updateDecorUI(0);
-
     giftPrompt.classList.add("fade-out");
-    treePrompt.classList.add("hidden");
-
     engine.openGift();
     playGreetingReveal();
 
     if (shouldStartMusic && !audio.isPlaying) {
       audio.play();
-    }
-
-    treePromptTimer = setTimeout(() => {
-      treePrompt.classList.remove("hidden");
-    }, 1850);
-  }
-
-  // ===== 2. Tap Christmas Tree -> Upgrade Decorations & Hang Ornaments =====
-  function decorateTreeAt(clientX, clientY) {
-    if (!engine.isOpened()) {
-      openGiftExperience(true);
-      return;
-    }
-
-    const level = engine.addDecorationAt(clientX, clientY);
-    updateDecorUI(level);
-
-    if (level > lastShownDecorLevel && DECOR_MESSAGES[level]) {
-      lastShownDecorLevel = level;
-      showToast(DECOR_MESSAGES[level]);
     }
   }
 
@@ -275,12 +220,9 @@
     if (!engine.isOpened()) {
       openGiftExperience(true);
     } else {
-      decorateTreeAt(e.clientX, e.clientY);
+      // Subtle celebratory sparkle wave on tap without any UI clutter
+      engine.triggerTapBurst(e.clientX, e.clientY);
     }
-  });
-
-  touchTreeBtn.addEventListener("click", () => {
-    decorateTreeAt(window.innerWidth * 0.5, window.innerHeight * 0.52);
   });
 
   // ===== Music Controls =====
@@ -321,14 +263,10 @@
     showToast("Đã chuyển về Hộp Nhạc Giáng Sinh");
   });
 
-  // ===== Replay (Quay lại hộp quà để mở & trang trí lại từ đầu) =====
+  // ===== Replay (Mở lại từ hộp quà) =====
   replayBtn.addEventListener("click", () => {
-    clearTimeout(treePromptTimer);
-    lastShownDecorLevel = 0;
-    updateDecorUI(0);
     resetGreeting();
     engine.resetToGift();
-    treePrompt.classList.add("hidden");
     giftPrompt.classList.remove("fade-out");
   });
 
@@ -353,17 +291,13 @@
     }
     if (e.key === "h" || e.key === "H") {
       setUiHidden(!controlsDock.classList.contains("ui-hidden"));
-    } else if (e.key === " " || e.key === "Enter") {
+    } else if ((e.key === " " || e.key === "Enter") && !engine.isOpened()) {
       e.preventDefault();
-      if (!engine.isOpened()) {
-        openGiftExperience(true);
-      } else {
-        decorateTreeAt(window.innerWidth * 0.5, window.innerHeight * 0.52);
-      }
+      openGiftExperience(true);
     }
   });
 
-  // ===== Customizer Modal =====
+  // ===== Customizer Modal (khi giftMode: false) =====
   function openModal() {
     inputName.value = settings.recipientName || "";
     inputGreeting.value = settings.greeting || "Merry Christmas";
@@ -381,7 +315,7 @@
     modalBackdrop.classList.add("hidden");
   }
 
-  customizeBtn.addEventListener("click", openModal);
+  if (customizeBtn) customizeBtn.addEventListener("click", openModal);
   closeModalBtn.addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", (e) => {
     if (e.target === modalBackdrop) closeModal();
@@ -448,4 +382,18 @@
       window.prompt("Sao chép đường dẫn quà tặng này:", url.toString());
     }
   });
+
+  // Expose tiny preview hook only if ?preview=tree is passed (for automated screenshot testing)
+  if (new URLSearchParams(window.location.search).get("preview") === "tree") {
+    openGiftExperience(false);
+    cancelAnimationFrame(greetingRaf);
+    engine.openElapsed = 5.0;
+    greetingTextEl.textContent = settings.greeting || "Merry Christmas";
+    greetingToEl.textContent = "To: " + (settings.recipientName || "Ngọc Xingg");
+    greetingToEl.classList.add("visible");
+    if (settings.subMessage) {
+      greetingSubEl.textContent = settings.subMessage;
+      greetingSubEl.classList.add("visible");
+    }
+  }
 })();
